@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo — Consulta Deadline | GT Minas Motorista</title>
+<style>
+  :root{--preto:#000;--amarelo:#FFEB3B;--fundo:#F5F5F5;--borda:#9E9E9E;--cinza:#616161;
+        --verde:#2E7D32;--laranja:#E65100;--vermelho:#C62828;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Roboto,"Segoe UI",Arial,sans-serif;background:#e7e7e7;display:flex;flex-direction:column;align-items:center;padding:24px 12px;gap:14px;color:#212121}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .nav button{border:1px solid #bbb;background:#fff;border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer}
+  .nav button.on{background:#000;color:var(--amarelo);border-color:#000}
+  .phone{width:360px;min-height:740px;background:var(--fundo);border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+  .appbar{background:var(--preto);color:#fff;height:64px;display:flex;align-items:center;padding:0 16px;gap:16px;font-size:20px;font-weight:500}
+  .appbar .ic{font-size:24px;cursor:pointer;width:24px;text-align:center}
+  .appbar .t{flex:1;text-align:center;margin-right:40px}
+  .screen{display:none;padding:16px}
+  .screen.on{display:block}
+  /* Home */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:#000;color:#fff;border-radius:18px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:16px;font-weight:500;padding:8px;position:relative;cursor:pointer}
+  .card svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2}
+  .card.novo{outline:3px solid var(--amarelo)}
+  .tag-novo{position:absolute;top:10px;right:10px;background:var(--amarelo);color:#000;font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px}
+  /* Consulta */
+  .hint{color:var(--cinza);font-size:14px;line-height:1.4;margin-bottom:14px}
+  .field{border:1.5px solid #757575;border-radius:12px;height:58px;display:flex;align-items:center;padding:0 14px;gap:10px;background:#fff}
+  .field input{border:none;outline:none;font-size:18px;flex:1;background:transparent;text-transform:uppercase}
+  .btn{margin-top:16px;width:100%;height:52px;border:none;border-radius:12px;background:var(--amarelo);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+  .sec{font-size:14px;font-weight:600;color:var(--cinza);margin:22px 0 10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid #bdbdbd;border-radius:20px;padding:8px 14px;font-size:14px;background:#fff;cursor:pointer}
+  /* Resultado */
+  .resumo{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+  .resumo b{font-size:18px}
+  .resumo span{font-size:13px;color:var(--cinza)}
+  .res{background:#fff;border:1px solid #ddd;border-radius:14px;padding:16px;margin-bottom:12px}
+  .res .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .res .cont{font-size:20px;font-weight:700}
+  .selo{font-size:13px;font-weight:600;border-radius:14px;padding:4px 12px;border:1px solid}
+  .selo.ok{color:var(--verde);background:#E8F5E9;border-color:#A5D6A7}
+  .selo.hoje{color:var(--laranja);background:#FFF3E0;border-color:#FFCC80}
+  .selo.venc{color:var(--vermelho);background:#FFEBEE;border-color:#EF9A9A}
+  .linha{display:flex;justify-content:space-between;font-size:15px;padding:5px 0;border-bottom:1px dashed #eee}
+  .linha:last-child{border-bottom:none}
+  .linha .k{color:var(--cinza)}
+  .dl{margin-top:10px;background:#fafafa;border-radius:10px;padding:10px 12px}
+  .dl .d{font-size:17px;font-weight:700}
+  .dl .f{font-size:14px;font-weight:600;margin-top:2px}
+  .ok-t{color:var(--verde)} .hoje-t{color:var(--laranja)} .venc-t{color:var(--vermelho)}
+  /* Vazio */
+  .vazio{text-align:center;padding:50px 20px;color:var(--cinza)}
+  .vazio .big{font-size:54px;margin-bottom:10px}
+  .vazio p{margin-bottom:18px;line-height:1.4}
+  .btn.sec2{background:#000;color:#fff}
+  .nota{max-width:560px;font-size:13px;color:#555;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="nav">
+  <button class="on" onclick="ir('home')">1. Tela inicial</button>
+  <button onclick="ir('consulta')">2. Consulta</button>
+  <button onclick="ir('resultado')">3. Resultado</button>
+  <button onclick="ir('vazio')">4. Não encontrado</button>
+</div>
+
+<div class="phone">
+  <div class="appbar"><span class="ic" id="voltar" onclick="ir('home')">☰</span><span class="t" id="titulo">GT Minas Motorista</span></div>
+
+  <!-- 1. HOME -->
+  <div class="screen on" id="home">
+    <div class="grid">
+      <div class="card novo" onclick="ir('consulta')"><span class="tag-novo">NOVO</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Consulta<br>Deadline</div>
+      <div class="card"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Meu Veículo</div>
+      <div class="card"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M9 12h8M9 16h8"/></svg>Documentos do<br>Veículo</div>
+      <div class="card"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Troca de Pneu</div>
+      <div class="card"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Treinamentos</div>
+      <div class="card"><svg viewBox="0 0 24 24"><path d="M4 14a8 8 0 0116 0v3h-3v-4M4 17h3v-4"/></svg>Suporte</div>
+    </div>
+  </div>
+
+  <!-- 2. CONSULTA -->
+  <div class="screen" id="consulta">
+    <p class="hint">Digite o número da reserva ou booking para ver container, lacre, cliente e o deadline.</p>
+    <div class="field">🔍<input id="bk" placeholder="Número do booking" value="MSCU1234567"></div>
+    <button class="btn" onclick="ir('resultado')">⏱ Consultar deadline</button>
+    <div class="sec">Consultas recentes</div>
+    <div class="chips">
+      <span class="chip" onclick="ir('resultado')">MSCU1234567</span>
+      <span class="chip" onclick="ir('resultado')">HLCU7788123</span>
+      <span class="chip" onclick="ir('vazio')">MAEU5522019</span>
+    </div>
+  </div>
+
+  <!-- 3. RESULTADO -->
+  <div class="screen" id="resultado">
+    <div class="resumo"><b>MSCU1234567</b><span>2 containers · Cliente Exemplo Café Ltda</span></div>
+
+    <div class="res">
+      <div class="top"><span class="cont">MSCU 123456-7</span><span class="selo hoje">Vence hoje</span></div>
+      <div class="linha"><span class="k">Lacre</span><span>ML-0098123</span></div>
+      <div class="linha"><span class="k">Cliente</span><span>Exemplo Café Ltda</span></div>
+      <div class="dl"><div class="d">Deadline 09/12/2026 · 22:00</div><div class="f hoje-t">faltam 7 h</div></div>
+    </div>
+
+    <div class="res">
+      <div class="top"><span class="cont">MSCU 765432-1</span><span class="selo ok">No prazo</span></div>
+      <div class="linha"><span class="k">Lacre</span><span>ML-0098124</span></div>
+      <div class="linha"><span class="k">Cliente</span><span>Exemplo Café Ltda</span></div>
+      <div class="dl"><div class="d">Deadline 11/12/2026 · 18:00</div><div class="f ok-t">faltam 2 dias</div></div>
+    </div>
+
+    <div class="res">
+      <div class="top"><span class="cont">HLCU 778812-3</span><span class="selo venc">Vencido</span></div>
+      <div class="linha"><span class="k">Lacre</span><span>HL-5500871</span></div>
+      <div class="linha"><span class="k">Cliente</span><span>Outro Cliente S.A.</span></div>
+      <div class="dl"><div class="d">Deadline 08/12/2026 · 17:00</div><div class="f venc-t">venceu há 22 h · fale com o operacional</div></div>
+    </div>
+  </div>
+
+  <!-- 4. VAZIO -->
+  <div class="screen" id="vazio">
+    <div class="vazio">
+      <div class="big">📦</div>
+      <p><b>Booking não encontrado.</b><br>Confira o número ou fale com o operacional.</p>
+      <button class="btn" onclick="ir('consulta')">Consultar outro</button>
+      <button class="btn sec2" onclick="ir('home')">🎧 Suporte</button>
+    </div>
+  </div>
+</div>
+
+<p class="nota">Protótipo ilustrativo (dados fictícios). O 3º cartão mostra o selo "Vencido" só como exemplo de estado — na tela real, cada consulta traz apenas os containers do booking digitado.</p>
+
+<script>
+  const titulos={home:'GT Minas Motorista',consulta:'Consulta Deadline',resultado:'Consulta Deadline',vazio:'Consulta Deadline'};
+  const ordem=['home','consulta','resultado','vazio'];
+  function ir(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+    document.querySelectorAll('.nav button').forEach((b,i)=>b.classList.toggle('on',ordem[i]===id));
+    document.getElementById('titulo').textContent=titulos[id];
+    const v=document.getElementById('voltar');
+    v.textContent=id==='home'?'☰':'←';
+    v.onclick=()=>ir(id==='resultado'||id==='vazio'?'consulta':'home');
+  }
+</script>
+</body>
+</html>
